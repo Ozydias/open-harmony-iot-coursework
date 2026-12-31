@@ -1,0 +1,16 @@
+# Wi-Fi + MQTT 工程构建脚本
+# 建议与 BearPi MQTT 示例中的 mqtt 组件、wifi_connect.c 放在同一产品配置中。
+
+static_library("mqtt_app") {
+  sources = [
+    "mqtt_app.c",
+  ]
+
+  include_dirs = [
+    "./",
+    "//utils/native/lite/include",
+    "//base/iot_hardware/peripheral/interfaces/kits",
+    "//third_party/paho_mqtt/MQTTPacket/src",
+    "//third_party/paho_mqtt/MQTTClient-C/src",
+  ]
+}

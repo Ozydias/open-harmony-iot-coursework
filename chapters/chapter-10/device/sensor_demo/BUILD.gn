@@ -1,0 +1,16 @@
+# 采集与联动工程构建脚本
+# 推荐放在官方 E53_IA1 示例目录中，与 E53_IA1.c / E53_IA1.h 同级。
+
+static_library("E53_IA1") {
+  sources = [
+    "E53_IA1.c",
+    "sensor_demo.c",
+    "filter.c",
+  ]
+
+  include_dirs = [
+    "./",
+    "//utils/native/lite/include",
+    "//base/iot_hardware/peripheral/interfaces/kits",
+  ]
+}
