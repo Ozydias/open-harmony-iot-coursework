@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+(async()=>{
+ const root=path.resolve(__dirname,'..');
+ const context=await chromium.launchPersistentContext('F:/HarmonyLab4Cache/browser/profile',{executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,viewport:{width:1440,height:1080},args:['--disk-cache-dir=F:/HarmonyLab4Cache/browser/disk']});
+ const page=await context.newPage();
+ await page.goto(pathToFileURL(path.join(root,'2601027130-徐文彬-元服务基础功能三实验报告.html')).href);
+ const results=await page.evaluate(()=>({images:[...document.images].map(i=>({ok:i.complete&&i.naturalWidth>0,alt:i.alt})),title:document.querySelector('h1').textContent,sections:[...document.querySelectorAll('h3')].map(x=>x.textContent),overflow:document.documentElement.scrollWidth>innerWidth}));
+ assert.equal(results.images.length,22);assert.ok(results.images.every(i=>i.ok));assert.equal(results.overflow,false);
+ await page.screenshot({path:'F:/HarmonyLab4Cache/tmp/report-top.png'});
+ await page.getByRole('heading',{name:'扩展 E 失败时保留最后成功数据'}).scrollIntoViewIfNeeded();
+ await page.screenshot({path:'F:/HarmonyLab4Cache/tmp/report-extension.png'});
+ fs.writeFileSync(path.join(root,'evidence/report-check.json'),JSON.stringify({passed:true,...results},null,2));
+ await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>document.querySelector('#cards').children.length>0);
+ const state=await (await page.request.get('http://127.0.0.1:4173/api/state')).json();
+ assert.equal(state.total,2);assert.equal(state.keyword,'西区温');
+ fs.writeFileSync(path.join(root,'evidence/final-persistence.json'),JSON.stringify({passed:true,dataDirectory:'F:/HarmonyLab4Cache/data',restoredTotal:state.total,restoredKeyword:state.keyword},null,2));
+ await context.close();console.log('报告22张图片全部可读，无横向溢出；最终服务从F盘恢复设备与搜索词');
+})().catch(e=>{console.error(e);process.exit(1)});

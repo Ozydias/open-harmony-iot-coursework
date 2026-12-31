@@ -1,0 +1,233 @@
+元服务基础功能开发（二）实验指导书（2学时）
+课程：计算机工程训练第三课：元服务基础功能开发（二）实验名称：智慧农业设备卡片的布局设计与数据绑定对应教学内容：元服务定义与配置、布局设计、数据绑定本次课总时长：4学时；实验部分：2 学时配套代码：meta-service-basic-development-2-code.zip
+一、实验定位与承接关系
+本实验承接第二课“元服务基础功能开发（一）”。第二课已经完成最小工程、元服务配置、设备快照、卡片状态和刷新动作的基础训练；本课把这些数据模型接入一个可展开的设备摘要卡片，重点练习：
+• 用状态驱动界面，而不是手动拼接界面变化；
+• 用 Column、Row 组织卡片布局；
+• 用摘要指标和设备列表展示绑定数据；
+• 用 if/else 和 ForEach 处理加载、错误、空数据和详情状态；
+• 用不可变状态更新实现“详情/收起”“刷新/重试”等交互；
+• 将已测试的 TypeScript 逻辑迁移为 ArkTS/ArkUI 的参考实现。
+教学大纲中本章的重点是“定义和配置元服务、布局设计、数据绑定”。本实验只使用模拟数据，不连接真实农田设备；但数据边界、错误提示和状态刷新均按工程场景设计，为后续本地数据库、远程数据和端云一体化开发打基础。
+二、实验目标
+完成实验后，应能够：
+1. 使用接口和字面量联合类型描述设备、卡片模式和加载状态。
+2. 区分组件自身状态、父子组件输入和派生数据，理解 @State、@Prop、@Link 的适用边界。
+3. 使用 Column、Row 规划“标题—摘要—详情—操作”卡片结构。
+4. 从设备数组计算在线、离线、维护中的摘要数据，而不重复存储统计结果。
+5. 使用条件渲染切换 loading、success、error 和空数据界面。
+6. 使用稳定的设备 id 作为 ForEach 的 key。
+7. 使用 reducer 风格的不可变状态更新处理详情切换、加载成功、失败和重试。
+8. 在 DevEco Studio 中将同一业务模型迁移到 ArkTS/ArkUI，并结合当前 SDK 类型提示修正 API 差异。
+9. 通过自动化测试验证数据绑定和交互状态。
+三、实验环境
+1. 基础环境
+• Node.js 18 或更高版本
+• npm
+• 任意文本编辑器
+• 可选：DevEco Studio、HarmonyOS SDK、模拟器或真机
+2. 运行命令
+解压代码包后，在项目根目录执行：
+npm installnpm run buildnpm startnpm test
+说明：
+• npm run build：执行 TypeScript 严格模式编译；
+• npm start：按初始、加载、成功、详情、错误五种状态打印卡片效果；
+• npm test：执行 6 个自动化测试；
+• arkts-reference/AgricultureDashboard.ets：用于 DevEco Studio 的 ArkTS 参考，不参与 Node.js 编译。
+3. 目录结构
+meta-service-basic-development-2-code/├── package.json├── tsconfig.json├── README.md├── src/│   ├── model.ts       # 设备、页面状态和示例数据│   ├── binding.ts     # 摘要计算、显示映射、卡片渲染│   ├── reducer.ts     # 交互动作与不可变状态更新│   └── index.ts       # 五种状态的课堂演示入口├── arkts-reference/│   └── AgricultureDashboard.ets  # ArkTS/ArkUI 参考界面└── test/    └── dashboard.test.cjs         # 自动化测试
+四、实验任务与时间安排
+时间
+任务
+主要知识点
+产出
+0–15 分钟
+环境检查与运行基线代码
+npm、编译、测试
+初始运行日志
+15–35 分钟
+分析状态与数据模型
+接口、联合类型、最小状态
+状态字段表
+35–60 分钟
+设计卡片布局与摘要绑定
+Column、Row、派生数据
+卡片线框图
+60–90 分钟
+实现条件与列表渲染
+if/else、ForEach、稳定 key
+详情列表输出
+90–115 分钟
+完成交互状态更新
+@State 思想、reducer、不可变性
+切换/刷新结果
+115–135 分钟
+迁移 ArkTS 参考代码或扩展任务
+@Component、@Prop
+页面截图或代码说明
+135–150 分钟
+测试、复盘和提交
+单元测试、错误处理
+测试结果与报告
+五、核心概念速览
+1. 状态、派生数据与界面
+本实验使用如下状态：
+interface DashboardState {  readonly mode: "summary" | "detail";  readonly loadState: "idle" | "loading" | "success" | "error";  readonly equipments: readonly Equipment[];  readonly errorMessage: string;  readonly lastRefreshAt?: string;}
+其中 equipments 是事实数据；在线数、离线数、维护数是从数组计算出来的派生数据：
+const summary = getSummary(state.equipments);
+不要把 total、online、offline、maintenance 都保存成独立状态，否则设备列表更新后，统计数据可能没有同步更新。
+2. 建议的 ArkTS 组件层级
+AgricultureDashboard（页面/卡片容器）├── 标题栏：标题 + 详情/收起按钮├── 摘要栏：在线、离线、维护指标├── 状态区域：加载 / 错误 / 空数据 / 设备列表│   └── EquipmentListItem（可复用列表项）└── 操作栏：最近刷新时间 + 刷新按钮
+布局设计先回答三个问题：
+1. 哪些内容纵向排列？使用 Column。
+2. 哪些内容需要横向对齐或两端分布？使用 Row。
+3. 哪些内容只在特定状态显示？使用 if/else。
+4. 哪些内容是同构记录？使用 ForEach，并提供稳定 key。
+3. 装饰器选择
+情形
+推荐方式
+说明
+卡片是否展开、是否加载、错误信息
+@State
+组件自己拥有并修改的状态
+父组件向列表项传递一个设备
+@Prop
+单向输入，子组件不应直接修改
+编辑类场景中父子共同维护同一表单值
+@Link
+双向绑定，谨慎使用
+在线/离线/维护统计
+普通函数或 getter
+从设备数组计算，不另存一份状态
+六、操作步骤
+步骤 1：建立运行基线
+执行：
+npm installnpm run buildnpm startnpm test
+确认：
+• 编译无错误；
+• 控制台顺序展示初始、加载、成功、详情、错误五种状态；
+• 6 个测试全部通过。
+若环境暂时无法安装 DevEco Studio，不影响本实验的 TypeScript 部分；报告中应如实记录环境限制，不要将命令行输出表述为真机运行结果。
+步骤 2：阅读数据模型
+打开 src/model.ts，重点阅读：
+export type EquipmentStatus =  | "online"  | "offline"  | "maintenance";export interface Equipment {  readonly id: string;  readonly name: string;  readonly location: string;  readonly status: EquipmentStatus;  readonly temperature: number;  readonly humidity: number;  readonly updatedAt: string;}
+完成以下练习：
+1. 将一条设备状态改成 "onlie"，执行 npm run build，记录类型报错。
+2. 给 Equipment 增加 battery?: number 可选字段。
+3. 解释为什么 id 用 readonly：它是列表稳定 key 和设备身份，不应在刷新时被改写。
+4. 在报告中说明 status 采用联合类型而非普通 string 的好处。
+步骤 3：完成摘要数据绑定
+打开 src/binding.ts，观察 getSummary：
+export function getSummary(items: readonly Equipment[]): Summary {  return items.reduce<Summary>(    (summary, item) => ({      total: summary.total + 1,      online: summary.online + (item.status === "online" ? 1 : 0),      offline: summary.offline + (item.status === "offline" ? 1 : 0),      maintenance:        summary.maintenance + (item.status === "maintenance" ? 1 : 0)    }),    { total: 0, online: 0, offline: 0, maintenance: 0 }  );}
+验证本例数据的统计结果：
+指标
+预期值
+设备总数
+3
+在线
+1
+离线
+1
+维护中
+1
+在 ArkTS 参考界面中，可将摘要区写成类似结构：
+Row({ space: 8 }) {  Text(`在线：${onlineCount}`)  Text(`离线：${offlineCount}`)  Text(`维护：${maintenanceCount}`)}.width("100%").justifyContent(FlexAlign.SpaceAround)
+要求：统计值应从 equipments 计算，而不是每次刷新后手动同时修改四个变量。
+步骤 4：完成条件渲染与列表渲染
+renderDashboard 对应 ArkTS 中的以下逻辑：
+if (this.loading) {  Text("正在加载设备数据……")} else if (this.errorMessage.length > 0) {  Text(this.errorMessage)} else if (this.expanded) {  if (this.equipments.length === 0) {    Text("暂无设备")  } else {    ForEach(      this.equipments,      (item: Equipment) => {        EquipmentListItem({ item })      },      (item: Equipment) => item.id    )  }}
+完成检查：
+• loading 时不展示旧列表；
+• error 时显示可理解错误和重试入口；
+• detail 且列表为空时显示“暂无设备”；
+• detail 且列表有数据时才执行 ForEach；
+• ForEach 的 key 使用 item.id，不使用数组下标。
+思考：使用数组下标作为 key 时，删除或插入设备会导致哪类状态显示错误？
+步骤 5：实现交互动作
+打开 src/reducer.ts，观察动作定义：
+export type DashboardAction =  | { readonly type: "toggleMode" }  | { readonly type: "startLoad" }  | {      readonly type: "loadSuccess";      readonly equipments: readonly Equipment[];      readonly refreshedAt: string;    }  | { readonly type: "loadFailure"; readonly message: string }  | { readonly type: "retry" };
+执行状态流程：
+初始 → startLoad → loadingloading → loadSuccess → successsuccess → toggleMode → detail任意状态 → loadFailure → errorerror → retry → loading
+核心要求：reduceDashboard 返回一个新对象，不直接修改传入的 state。例如：
+return {  ...state,  loadState: "success",  equipments: [...action.equipments],  lastRefreshAt: action.refreshedAt};
+步骤 6：迁移到 ArkTS/ArkUI
+打开 arkts-reference/AgricultureDashboard.ets，在 DevEco Studio 中新建页面或组件后，参考以下迁移顺序：
+1. 先复制 Equipment 接口和 EquipmentStatus；
+2. 创建 AgricultureDashboard，声明 @State expanded、@State loading 和 @State equipments；
+3. 用 Column 搭建纵向骨架；
+4. 用 Row 实现标题栏和操作栏；
+5. 新建 EquipmentListItem，使用 @Prop item 接收设备；
+6. 加入 if/else、ForEach 和点击事件；
+7. 根据当前 SDK 类型提示调整组件、装饰器和资源 API；
+8. 在预览器、模拟器或真机中验证布局。
+注意：参考文件不代表所有 SDK 版本都可逐字复制。若出现 API 或装饰器差异，应优先遵循当前 DevEco 工程模板和 IDE 类型提示。
+七、扩展任务
+至少完成一项，并增加或修改相应测试。
+扩展 A：低电量告警
+为 Equipment 增加 battery: number，规则如下：
+• 低于 20% 显示“低电量”；
+• 低于 5% 显示“需立即处理”；
+• 电量必须在 0–100 之间。
+扩展 B：按状态筛选
+为 DashboardState 增加：
+readonly statusFilter: EquipmentStatus | "all";
+要求摘要可以展示全量数据；详情列表仅展示匹配筛选条件的设备。
+扩展 C：刷新防抖
+当 loadState === "loading" 时，重复点击刷新不发起第二次加载。可在 ArkTS 事件函数和 reducer 调用前共同做保护。
+扩展 D：错误保留最后刷新时间
+网络失败后，错误状态仍保留最近一次成功刷新时间，并明确提示“以下数据可能已过期”。不要把缓存数据伪装为实时数据。
+八、自动化测试与验收
+执行：
+npm test
+基础代码包含 6 个测试：
+1. 按状态汇总摘要数据；
+2. 状态文本/颜色映射；
+3. 加载成功返回新状态；
+4. 切换详情模式后渲染设备列表；
+5. 加载失败显示可读错误；
+6. 重试清空错误并进入加载状态。
+提交前至少人工检查一次：
+初始状态 → 加载 → 成功摘要 → 详情列表 → 错误 → 重试
+九、实验报告要求
+文件名建议：
+学号-姓名-元服务基础功能二实验报告.doc
+报告应包含：
+1. 环境信息：Node.js、npm、DevEco Studio/SDK（如使用）。
+2. 卡片布局图：标题栏、摘要区、详情区、操作区。
+3. 数据模型说明：字段、联合类型、可选/只读字段。
+4. 数据绑定说明：哪些是原始状态，哪些是派生数据。
+5. 条件渲染与 ForEach 的逻辑。
+6. 一次状态流转记录，以及“新状态不修改旧状态”的证据。
+7. 自动化测试结果；完成扩展任务时附新增测试。
+8. 一个错误的定位与修复过程。
+9. 工程伦理小结：真实状态提示、异常可见、权限最小化、原创代码和协作责任。
+十、评分建议（100 分）
+项目
+分值
+评价要点
+环境与基本运行
+15
+可编译、可启动、测试通过
+数据模型与状态设计
+20
+类型准确，最小状态原则清楚
+布局与组件设计
+20
+Column、Row、组件职责合理
+数据绑定与列表渲染
+20
+摘要正确，条件/循环渲染完整
+事件与不可变更新
+15
+切换、加载、失败、重试逻辑正确
+测试与扩展
+5
+通过测试，扩展任务有验证
+工程素养
+5
+报告真实完整，体现数据责任意识
+十一、与课程材料的对应
+• 教学大纲第三章：定义和配置元服务、布局设计、数据绑定。
+• 授课方法：课堂讲授结合项目实践讨论；本指导书对应本次课后半段 2.5 学时实验。
+• 前后衔接：承接第二课最小工程与首个元服务；为后续图片/文本/输入组件、事件处理、本地数据库、路由和动态数据更新奠定基础。
+• 思政融入：以智慧农业服务场景为例，强调设备状态真实可见、异常不能掩盖、权限应最小化、代码应可追踪可复现；把技术向善、工程伦理和团队协作落实到状态设计与测试中。

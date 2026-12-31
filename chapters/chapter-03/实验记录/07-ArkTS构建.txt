@@ -1,0 +1,14 @@
+> hvigor ERROR: 00306003 Specification Limit Violation
+Error Message: Invalid project path. Current path does not match: C:\Users\29199\Desktop\harmony\实验三\meta-service-basic-development-2-code\ArkTS原生工程
+
+* Try the following:
+  > Please modify the project path to ensure that it only contains letters, digits, hyphens (-), underscores (_), periods (.), english parentheses (()), spaces, or the @ symbol
+
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+
+> hvigor ERROR: BUILD FAILED in 33 s 318 ms 
+
+0 task in total: 0 executed, 0 up-to-date.

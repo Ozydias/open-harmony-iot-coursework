@@ -1,0 +1,15 @@
+实验日期：2026-10-06（Asia/Shanghai）
+Node.js：
+v22.19.0
+npm：
+10.9.3
+TypeScript：
+Version 5.9.3
+操作系统：
+Microsoft Windows NT 10.0.26200.0
+DevEco Studio：26.0.0.821
+HarmonyOS SDK：26.0.0（ETS SDK 26.0.0.105）
+TypeScript：编译、运行、22项自动化测试已验证
+ArkTS：CompileArkTS / assembleHap / PreviewArkTS / PreviewBuild 已通过，未签名包
+Previewer：视觉效果待用户打开后核对截图
+

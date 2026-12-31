@@ -1,0 +1,15 @@
+{
+  "name": "ts-syntax-basics-agriculture-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TS语法基础：农业设备列表实验代码",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test test/equipment.test.cjs",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

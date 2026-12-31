@@ -1,0 +1,15 @@
+{
+  "name": "meta-service-basic-development-3-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "元服务基础功能开发（三）实验：组件交互与本地数据持久化",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "web": "npm run build && node server.cjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

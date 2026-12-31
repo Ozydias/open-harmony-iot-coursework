@@ -1,0 +1,160 @@
+
+> meta-service-basic-development-2-lab@1.0.0 test
+> npm run build && node --test test/dashboard.test.cjs
+
+
+> meta-service-basic-development-2-lab@1.0.0 build
+> tsc -p tsconfig.json
+
+npm notice
+npm notice New major version of npm available! 10.9.3 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+TAP version 13
+# Subtest: 摘要数据按状态正确汇总
+ok 1 - 摘要数据按状态正确汇总
+  ---
+  duration_ms: 1.0314
+  type: 'test'
+  ...
+# Subtest: 状态颜色由字面量联合类型映射
+ok 2 - 状态颜色由字面量联合类型映射
+  ---
+  duration_ms: 0.0958
+  type: 'test'
+  ...
+# Subtest: 加载成功生成新状态而不修改初始状态
+ok 3 - 加载成功生成新状态而不修改初始状态
+  ---
+  duration_ms: 0.162
+  type: 'test'
+  ...
+# Subtest: 切换详情模式后渲染设备列表
+ok 4 - 切换详情模式后渲染设备列表
+  ---
+  duration_ms: 0.2583
+  type: 'test'
+  ...
+# Subtest: 加载失败显示可读错误信息
+ok 5 - 加载失败显示可读错误信息
+  ---
+  duration_ms: 0.1742
+  type: 'test'
+  ...
+# Subtest: 重试动作清空错误并进入加载状态
+ok 6 - 重试动作清空错误并进入加载状态
+  ---
+  duration_ms: 0.0712
+  type: 'test'
+  ...
+# Subtest: 电量阈值严格使用低于 5 与低于 20
+ok 7 - 电量阈值严格使用低于 5 与低于 20
+  ---
+  duration_ms: 0.1289
+  type: 'test'
+  ...
+# Subtest: 非法电量在写入成功状态之前被拒绝
+ok 8 - 非法电量在写入成功状态之前被拒绝
+  ---
+  duration_ms: 0.3535
+  type: 'test'
+  ...
+# Subtest: 全部与三种状态筛选返回正确设备且不修改原数组
+ok 9 - 全部与三种状态筛选返回正确设备且不修改原数组
+  ---
+  duration_ms: 0.2708
+  type: 'test'
+  ...
+# Subtest: 筛选只影响详情列表，摘要仍统计全部设备
+ok 10 - 筛选只影响详情列表，摘要仍统计全部设备
+  ---
+  duration_ms: 0.3173
+  type: 'test'
+  ...
+# Subtest: 筛选无结果与真实空数据有明确提示
+ok 11 - 筛选无结果与真实空数据有明确提示
+  ---
+  duration_ms: 0.1574
+  type: 'test'
+  ...
+# Subtest: 加载期间重复 startLoad 或 retry 返回同一状态
+ok 12 - 加载期间重复 startLoad 或 retry 返回同一状态
+  ---
+  duration_ms: 0.065
+  type: 'test'
+  ...
+# Subtest: loading 隐藏旧列表、旧摘要和刷新时间
+ok 13 - loading 隐藏旧列表、旧摘要和刷新时间
+  ---
+  duration_ms: 0.074
+  type: 'test'
+  ...
+# Subtest: 失败保留缓存与最后成功时间，并标记过期而不改变旧状态
+ok 14 - 失败保留缓存与最后成功时间，并标记过期而不改变旧状态
+  ---
+  duration_ms: 0.1517
+  type: 'test'
+  ...
+# Subtest: 首次加载失败没有伪造成功时间或缓存
+ok 15 - 首次加载失败没有伪造成功时间或缓存
+  ---
+  duration_ms: 0.0684
+  type: 'test'
+  ...
+# Subtest: 详情可收起且状态动作不修改冻结的输入
+ok 16 - 详情可收起且状态动作不修改冻结的输入
+  ---
+  duration_ms: 0.5024
+  type: 'test'
+  ...
+# Subtest: 加载成功复制设备对象，隔离后续外部数组和对象修改
+ok 17 - 加载成功复制设备对象，隔离后续外部数组和对象修改
+  ---
+  duration_ms: 0.0785
+  type: 'test'
+  ...
+# Subtest: 空或重复 id 被拒绝，保证列表 key 稳定且唯一
+ok 18 - 空或重复 id 被拒绝，保证列表 key 稳定且唯一
+  ---
+  duration_ms: 0.107
+  type: 'test'
+  ...
+# Subtest: 异步刷新连点三次仅调用一次服务，完成后允许再刷新
+ok 19 - 异步刷新连点三次仅调用一次服务，完成后允许再刷新
+  ---
+  duration_ms: 0.1874
+  type: 'test'
+  ...
+# Subtest: 真实异步失败保留时间，重试成功后清空错误并更新时间
+ok 20 - 真实异步失败保留时间，重试成功后清空错误并更新时间
+  ---
+  duration_ms: 0.1162
+  type: 'test'
+  ...
+# Subtest: 服务返回非法电量时转为可见错误，不污染旧缓存
+ok 21 - 服务返回非法电量时转为可见错误，不污染旧缓存
+  ---
+  duration_ms: 0.0935
+  type: 'test'
+  ...
+# Subtest: 三种状态均具有中文文本与颜色映射
+ok 22 - 三种状态均具有中文文本与颜色映射
+  ---
+  duration_ms: 0.0336
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.2195
+npm notice
+npm notice New major version of npm available! 10.9.3 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice

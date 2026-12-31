@@ -1,0 +1,20 @@
+[
+  {
+    "id": "GH-E-03",
+    "name": "南区灌溉控制器",
+    "location": "南区 3 号田",
+    "imageUri": "$r('app.media.greenhouse')",
+    "status": "offline",
+    "battery": 4,
+    "updatedAt": "2026-10-12T00:47:37.599Z"
+  },
+  {
+    "id": "GH-E-02",
+    "name": "西区温湿度传感器",
+    "location": "西区 2 号田",
+    "imageUri": "$r('app.media.greenhouse')",
+    "status": "online",
+    "battery": 19,
+    "updatedAt": "2026-10-12T00:47:35.332Z"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "meta-service-basic-development-2-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "元服务基础功能开发（二）实验：布局设计与数据绑定",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/index.js",
+    "test": "npm run build && node --test test/dashboard.test.cjs",
+    "demo": "npm run build && node scripts/demo-scene.cjs",
+    "check:error": "tsc --strict --noEmit --target ES2022 --skipLibCheck 实验记录/01-model-错误版本.ts",
+    "check:optional": "tsc --strict --noEmit --target ES2022 --skipLibCheck 实验记录/02-model-可选字段.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

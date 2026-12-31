@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>智慧农业设备本地管理</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><span>农业设备管理实验</span><span>2601027130 · 徐文彬 · 计算机技术05班</span></header>
+<main><h1>智慧农业设备本地管理</h1><p class="muted">本地实验演示数据 · 页面状态由成功写入后重新查询驱动 · 数据并非实时遥测</p>
+<div class="layout"><section><h2>设备录入</h2><form id="form">
+<label>设备编号<input name="id" value="GH-E-01" maxlength="20"></label>
+<label>设备名称<input name="name" value="东区一号大棚" maxlength="30"></label>
+<label>安装位置<input name="location" value="东区 1 号田" maxlength="60"></label>
+<label>图片标识<input name="imageUri" value="$r('app.media.greenhouse')"></label>
+<div class="row"><label>设备状态<select name="status"><option value="online">在线</option><option value="offline">离线</option><option value="maintenance">维护中</option></select></label><label>电量百分比<input name="batteryText" value="86" inputmode="numeric"></label></div>
+<button id="save" type="submit">保存设备</button></form><p class="muted">相同编号更新原记录；保存期间忽略重复点击。图片仅接受本地资源标识和有效 HTTPS 地址。</p>
+<h2>本地偏好</h2><p>上次搜索词：<strong id="preference">空</strong></p><button id="restore" class="secondary">恢复搜索词</button><p class="muted">Preferences 仅保存 last_keyword。</p>
+</section><section class="devices"><h2>设备列表 <small id="count"></small></h2><div class="toolbar"><input id="keyword" placeholder="搜索设备名称或位置"><select id="filter"><option value="all">全部状态</option><option value="online">在线</option><option value="offline">离线</option><option value="maintenance">维护中</option></select></div><p class="muted">输入 300 ms 后查询，关键词与状态筛选同时生效。</p>
+<p id="message" role="status"></p><p id="error" role="alert"></p><button id="retry" hidden>重试失败操作</button>
+<div id="cards"></div><p id="empty" hidden>暂无符合条件的设备</p>
+<div id="confirmation" hidden><p id="confirm-text"></p><button id="confirm-delete" class="danger">确认删除</button><button id="cancel-delete" class="secondary">取消</button></div>
+</section></div></main><script src="/app.js"></script></body></html>

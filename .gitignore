@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.hap
+*.bin
+*.mp4
+node_modules/
+.ohpm/
+.hvigor/
+build/
+out/
+dist/
+__pycache__/
+*.log
